@@ -1,0 +1,101 @@
+{
+  "name": "@theranzanydv/rte-kit",
+  "version": "0.1.0",
+  "description": "Rich text editor kit: one schema for a vanilla TipTap editor and a DOM-free JSON renderer.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ranjanydv/rte-kit.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20.9"
+  },
+  "exports": {
+    "./renderer": {
+      "types": "./dist/renderer/index.d.ts",
+      "default": "./dist/renderer/index.js"
+    },
+    "./renderer/react": {
+      "types": "./dist/renderer-react/index.d.ts",
+      "default": "./dist/renderer-react/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "peerDependencies": {
+    "@tiptap/core": "^3.35.1",
+    "@tiptap/pm": "^3.35.1",
+    "@tiptap/starter-kit": "^3.35.1",
+    "@tiptap/extension-image": "^3.35.1",
+    "@tiptap/extension-table": "^3.35.1",
+    "@tiptap/extensions": "^3.35.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@tiptap/core": {
+      "optional": true
+    },
+    "@tiptap/pm": {
+      "optional": true
+    },
+    "@tiptap/starter-kit": {
+      "optional": true
+    },
+    "@tiptap/extension-image": {
+      "optional": true
+    },
+    "@tiptap/extension-table": {
+      "optional": true
+    },
+    "@tiptap/extensions": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@arethetypeswrong/cli": "0.18.5",
+    "@tiptap/core": "3.35.1",
+    "@tiptap/extension-image": "3.35.1",
+    "@tiptap/extension-table": "3.35.1",
+    "@tiptap/extensions": "3.35.1",
+    "@tiptap/pm": "3.35.1",
+    "@tiptap/starter-kit": "3.35.1",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "jsdom": "31.0.1",
+    "publint": "0.3.25",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tsdown": "0.23.7",
+    "typescript": "7.0.2",
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
+  },
+  "scripts": {
+    "build": "tsdown && node scripts/check-dist.mjs && node scripts/size.mjs",
+    "test": "vitest run --maxWorkers=4",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.renderer.json && tsc --noEmit -p tsconfig.test.json",
+    "check": "pnpm typecheck && node scripts/check-schema.mjs && publint && attw --pack . --profile esm-only",
+    "check:install": "node scripts/peer-install.mjs",
+    "check:bundle": "node scripts/bundle-scan.mjs",
+    "check:controls": "node scripts/controls.mjs"
+  }
+}

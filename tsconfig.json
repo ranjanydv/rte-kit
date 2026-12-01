@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": false,
+    "noEmit": true,
+    "types": [],
+    "paths": {
+      "@theranzanydv/rte-kit/renderer": ["./src/renderer/index.ts"]
+    }
+  },
+  "include": ["src"]
+}

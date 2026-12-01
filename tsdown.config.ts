@@ -1,0 +1,15 @@
+import { defineConfig } from 'tsdown';
+
+// Peers and the package's own name stay external, so /renderer/react shares /renderer instead of copying it.
+export default defineConfig({
+  entry: {
+    'renderer/index': 'src/renderer/index.ts',
+    'renderer-react/index': 'src/renderer-react/index.ts',
+  },
+  format: 'esm',
+  platform: 'neutral',
+  target: 'es2022',
+  dts: true,
+  clean: true,
+  deps: { neverBundle: [/^@theranzanydv\/rte-kit(?:\/|$)/, 'react', 'react-dom'] },
+});
