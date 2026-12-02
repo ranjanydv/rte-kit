@@ -74,7 +74,7 @@ export interface EditorOptions<F extends Format = 'html'> {
   extensions?: AnyExtension[];
 }
 export type LiveKey =
-  | 'onChange' | 'onBlur' | 'onModEnter' | 'notify' | 'onFiles' | 'labels' | 'icons' | 'resolveSrc' | 'upload' | 'placeholder';
+  | 'onChange' | 'onBlur' | 'onModEnter' | 'notify' | 'onFiles' | 'labels' | 'icons' | 'resolveSrc' | 'upload' | 'placeholder' | 'attributes';
 export type LiveOptions<F extends Format = 'html'> = Pick<EditorOptions<F>, LiveKey>;
 
 export interface AbandonEvent { id: string; result: UploadResult | null; reason: AbandonReason }

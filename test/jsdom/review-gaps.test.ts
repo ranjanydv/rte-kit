@@ -198,3 +198,27 @@ describe('the block select', () => {
     expect(document.activeElement).toBe(select);
   });
 });
+
+describe('Escape the editor does not use reaches the host (found in the Chromium dialog run)', () => {
+  // A browser's Escape has keyCode 27; ProseMirror prevents the default of that code unconditionally.
+  const esc = (el: Element) => {
+    const e = new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true, cancelable: true });
+    el.dispatchEvent(e);
+    return e;
+  };
+
+  it('is not default-prevented when nothing is open, so a native dialog can close', () => {
+    const m = setup({ preset: presets.article, value: '<p>hello</p>' });
+    const e = esc(m.ctx.textbox);
+    expect(e.defaultPrevented).toBe(false);
+  });
+
+  it('is still handled, and prevented, when an overlay is open (positive control)', () => {
+    const m = setup({ preset: presets.article, value: '<p>hello</p>' });
+    m.instance.editor.commands.setTextSelection({ from: 1, to: 4 });
+    m.ctx.link!.open();
+    const e = esc(m.ctx.textbox);
+    expect(e.defaultPrevented).toBe(true);
+    expect(m.ctx.link!.isOpen).toBe(false);
+  });
+});

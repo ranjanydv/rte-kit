@@ -27,6 +27,10 @@ const RULES = {
   './upload': { forbid: [...NO_EDITOR, REACT], tokens: [] },
   './renderer': { forbid: [...NO_EDITOR, REACT], tokens: TOKENS },
   './renderer/react': { forbid: NO_EDITOR, tokens: TOKENS, hooks: true, require: ['react', `${SELF}/renderer`] },
+  // The editor reaches /react through the package name, so its closure stops there: following it would walk into TipTap legitimately.
+  './react': { forbid: NO_EDITOR, tokens: [], followSelf: false, require: ['react', 'react-dom', SELF] },
+  // Browser-portable and framework-free: no editor, no React, no Node.
+  './compress': { forbid: [...NO_EDITOR, REACT], tokens: TOKENS },
 };
 
 for (const [sub, target] of Object.entries(pkg.exports)) {
@@ -45,7 +49,7 @@ for (const [sub, rule] of Object.entries(RULES)) {
     continue;
   }
   for (const kind of ['js', 'types']) {
-    const c = closure(root, pkg, sub, kind);
+    const c = closure(root, pkg, sub, kind, { followSelf: rule.followSelf ?? true });
     for (const m of c.missing) fail(`${sub} ${kind}: closure file missing: ${m}`);
     if (!c.files.size) fail(`${sub} ${kind}: empty closure`);
     for (const s of [...c.externals, ...c.selfImports]) {

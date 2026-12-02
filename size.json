@@ -4,5 +4,7 @@
   "./upload": 8192,
   "./renderer": 12288,
   "./renderer/react": 4096,
+  "./react": 8192,
+  "./compress": 8192,
   "./styles.css": 12288
 }

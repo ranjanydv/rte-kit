@@ -118,6 +118,13 @@ describe('accepted: ISO-BMFF brands', () => {
     expect(await accepted(blob(ftyp('avif', [], 0)), ALL)).toBe(false);
   });
 
+  it('does not read the minor_version as a brand, and does not take a brand the box cuts in half', async () => {
+    const box = [...u32(24), ...ascii('ftyp'), ...ascii('mif1'), ...ascii('avif'), ...ascii('heic')];
+    expect(await accepted(blob(box), ALL)).toBe(false);
+    expect(await accepted(blob(ftyp('mif1', ['xxxx', 'avif'], 22)), ALL)).toBe(false);
+    expect(await accepted(blob(ftyp('mif1', ['xxxx', 'avif'], 24)), ALL)).toBe(true);
+  });
+
   it('matches whole compatible brands, never an avif that straddles two', async () => {
     expect(await accepted(blob(ftyp('mif1', ['xxav', 'ifyy'])), ALL)).toBe(false);
     expect(await accepted(blob(ftyp('mif1', ['xxxx', 'avif'])), ALL)).toBe(true);

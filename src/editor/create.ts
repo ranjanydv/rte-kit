@@ -1,7 +1,7 @@
 import { Editor, Extension, getHTMLFromFragment, type AnyExtension } from '@tiptap/core';
 import { history } from '@tiptap/pm/history';
 import type { Node as PMNode } from '@tiptap/pm/model';
-import type { Plugin } from '@tiptap/pm/state';
+import { Plugin } from '@tiptap/pm/state';
 import { Dropcursor, Gapcursor, Placeholder, UndoRedo } from '@tiptap/extensions';
 import { toExtensions } from '../schema/to-extensions';
 import type { Preset, RteNode } from '../schema/types';
@@ -22,6 +22,10 @@ import { mountToolbar } from './toolbar';
 import { DOC_REPLACED, createUploads } from './upload-plugin';
 
 const HISTORY = { depth: 100, newGroupDelay: 500 };
+
+// ProseMirror prevents the default of every Escape (keyCode 27). Skipping its handling lets the root's Escape stack
+// decide, so a key the editor does not use still closes a native host <dialog>.
+const escapeToRoot = () => new Plugin({ props: { handleDOMEvents: { keydown: (_view, e) => (e as KeyboardEvent).key === 'Escape' } } });
 const contexts = new WeakMap<object, Ctx>();
 let sequence = 0;
 
@@ -87,6 +91,7 @@ export const createEditor: CreateEditor = <F extends Format = 'html'>(options: P
     resolveSrc: options.resolveSrc,
     upload: options.upload,
     placeholder: options.placeholder,
+    attributes: options.attributes,
   };
   let labels = mergeLabels(live.labels);
   let editor: Editor | undefined;
@@ -190,7 +195,7 @@ export const createEditor: CreateEditor = <F extends Format = 'html'>(options: P
       'Mod-Enter': () => (live.onModEnter ? live.onModEnter() !== false : false),
     }),
     addProseMirrorPlugins: () =>
-      [guardPlugin(ctx), pastePlugin(ctx), preset.marks.link && linkPlugin(ctx), ctx.upload?.plugin].filter((p): p is Plugin => !!p),
+      [guardPlugin(ctx), pastePlugin(ctx), escapeToRoot(), preset.marks.link && linkPlugin(ctx), ctx.upload?.plugin].filter((p): p is Plugin => !!p),
   });
 
   const extensions: AnyExtension[] = [
@@ -211,10 +216,11 @@ export const createEditor: CreateEditor = <F extends Format = 'html'>(options: P
     editorProps: {
       attributes: () => ({
         'aria-multiline': 'true',
-        id: textboxId,
         'data-rte-content': '',
         ...(live.placeholder && applied() && { 'aria-placeholder': live.placeholder }),
-        ...options.attributes,
+        ...live.attributes,
+        // The id is what aria-controls on the toolbar points at, so it cannot change after create.
+        id: textboxId,
       }),
     },
   });
@@ -299,8 +305,8 @@ export const createEditor: CreateEditor = <F extends Format = 'html'>(options: P
       if (changed.has('labels')) labels = mergeLabels(live.labels);
       const e = ctx.editor;
       if (changed.has('resolveSrc')) e.createNodeViews();
-      // A meta-only transaction redraws the placeholder decoration and aria-placeholder.
-      if (changed.has('placeholder')) e.view.dispatch(e.state.tr.setMeta('rtePlaceholder', true));
+      // A meta-only transaction redraws the placeholder decoration, aria-placeholder and the textbox attributes.
+      if (changed.has('placeholder') || changed.has('attributes')) e.view.dispatch(e.state.tr.setMeta('rtePlaceholder', true));
       parts.forEach((part) => part.options?.(changed));
     },
     focus(at) {

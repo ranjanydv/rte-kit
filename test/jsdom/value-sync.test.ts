@@ -239,6 +239,15 @@ describe('live options and DOM', () => {
     expect(box.getAttribute('aria-multiline')).toBe('true');
   });
 
+  it('attributes changed through setOptions reach the textbox, and the id stays', () => {
+    const { instance, root } = make({ preset: presets.full, attributes: { id: 'body-field', 'aria-invalid': 'false' } });
+    const box = () => root.querySelector('[role=textbox]')!;
+    instance.setOptions({ attributes: { id: 'other', 'aria-invalid': 'true', 'aria-describedby': 'hint' } });
+    expect([box().getAttribute('aria-invalid'), box().getAttribute('aria-describedby'), box().id]).toEqual(['true', 'hint', 'body-field']);
+    instance.setOptions({ attributes: undefined });
+    expect([box().hasAttribute('aria-invalid'), box().hasAttribute('aria-describedby'), box().id]).toEqual([false, false, 'body-field']);
+  });
+
   it('a placeholder change through setOptions re-renders the decoration and aria-placeholder', () => {
     const { instance, root } = make({ preset: presets.full, placeholder: 'one' });
     const box = () => root.querySelector('.ProseMirror')!;

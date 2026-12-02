@@ -1,4 +1,5 @@
-// The built package must import in plain Node with no DOM: '.' builds its extensions, '/html' throws only when called.
+// The built package must import in plain Node with no DOM: '.' builds its extensions, '/html' throws only when called,
+// '/compress' and '/react' import cleanly.
 // Usage: node scripts/node-import.mjs [packageRoot]. A copy needs node_modules next to it for the TipTap peers.
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
@@ -14,7 +15,10 @@ const { htmlToJson } = await import(${url('dist/html/index.js')});
 let thrown;
 try { htmlToJson('<p>x</p>', main.presets.article); } catch (e) { thrown = e; }
 if (!(thrown instanceof TypeError) || !/pass o\\.window/.test(thrown.message)) throw new Error('htmlToJson without a window did not throw its TypeError: ' + thrown);
-console.log('node-import ok: . built its extensions, /html threw a TypeError only when called');
+// /compress and /react touch the DOM only inside calls; React resolves through the node_modules link.
+await import(${url('dist/compress/index.js')});
+await import(${url('dist/react/index.js')});
+console.log('node-import ok: . built its extensions, /html threw a TypeError only when called, /compress and /react imported');
 `;
 const r = spawnSync(process.execPath, ['--input-type=module', '-e', program], { cwd: root, encoding: 'utf8' });
 process.stdout.write(r.stdout);

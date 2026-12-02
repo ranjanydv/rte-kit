@@ -72,7 +72,9 @@ export const buildIcon: BuildIcon = (key, override) => {
   const span = document.createElement('span');
   span.dataset.rteIcon = key;
   span.setAttribute('aria-hidden', 'true');
-  // Cloned because a host Element would otherwise move out of the previous button.
-  span.append(override === undefined ? builtin(key) : iconFrom(override, key).cloneNode(true));
+  // An Element already in a tree is cloned, or it would move out of the previous button. A fresh one (a function
+  // result, a React portal target) is used as is, because a clone would lose the handle its owner kept.
+  const icon = override === undefined ? builtin(key) : iconFrom(override, key);
+  span.append(icon.parentNode ? icon.cloneNode(true) : icon);
   return span;
 };

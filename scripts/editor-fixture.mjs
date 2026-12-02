@@ -1,13 +1,16 @@
 // Builds fixtures/vite/editor from the packed tarball, the way a consumer would (production build, no dev server).
-// Usage: node scripts/editor-fixture.mjs <outDir>. Serve <outDir>/app/dist with `vite preview` (see the printed line).
+// Usage: node scripts/editor-fixture.mjs <outDir> [--tarball <abs .tgz>]. Without a tarball, `npm pack` runs at the repo. Serve <outDir>/app/dist with `vite preview` (see the printed line).
 import { spawnSync } from 'node:child_process';
 import { closeSync, cpSync, mkdirSync, openSync, readFileSync, readdirSync, rmSync, symlinkSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { REPO, SELF } from './lib.mjs';
 
-const out = resolve(process.argv[2] ?? '');
-if (!process.argv[2]) {
-  console.error('usage: node scripts/editor-fixture.mjs <outDir>');
+const args = process.argv.slice(2);
+const ti = args.indexOf('--tarball');
+const tarball = ti >= 0 ? args.splice(ti, 2)[1] : undefined;
+const out = resolve(args[0] ?? '');
+if (!args[0] || (ti >= 0 && (!tarball || !tarball.endsWith('.tgz')))) {
+  console.error('usage: node scripts/editor-fixture.mjs <outDir> [--tarball <abs .tgz>]');
   process.exit(2);
 }
 rmSync(out, { recursive: true, force: true });
@@ -19,16 +22,21 @@ const run = (cmd, args, cwd, log) => {
   return r;
 };
 
-const pk = run('npm', ['pack', '--pack-destination', out, '--json'], REPO);
-if (pk.status !== 0) {
-  console.error(pk.stderr);
-  process.exit(1);
+let packed;
+if (tarball) packed = resolve(tarball);
+else {
+  const pk = run('npm', ['pack', '--pack-destination', out, '--json'], REPO);
+  if (pk.status !== 0) {
+    console.error(pk.stderr);
+    process.exit(1);
+  }
+  packed = join(out, JSON.parse(pk.stdout)[0].filename);
 }
 const app = join(out, 'app');
 cpSync(join(REPO, 'fixtures/vite/editor'), app, { recursive: true });
 const pkgDir = join(app, 'node_modules', SELF);
 mkdirSync(pkgDir, { recursive: true });
-const tar = run('tar', ['-xzf', join(out, JSON.parse(pk.stdout)[0].filename), '--strip-components=1', '-C', pkgDir]);
+const tar = run('tar', ['-xzf', packed, '--strip-components=1', '-C', pkgDir]);
 if (tar.status !== 0) {
   console.error(tar.stderr);
   process.exit(1);

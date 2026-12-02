@@ -164,6 +164,26 @@ describe('multipartPost', () => {
     expect((err as { status: number }).status).toBe(413);
   });
 
+  it('does not take a status under 200 for success', async () => {
+    for (const status of [0, 199]) {
+      const p = multipartPost({ url: '/up', parse: ok }).upload(png(), makeCtx());
+      await tick();
+      lastXhr().respond(status, '{}');
+      const err = await p.catch((e: unknown) => e);
+      expect(err).toBeInstanceOf(Error);
+      expect((err as { status: number }).status).toBe(status);
+    }
+  });
+
+  it('does not take a 3xx for success', async () => {
+    const p = multipartPost({ url: '/up', parse: ok }).upload(png(), makeCtx());
+    await tick();
+    lastXhr().respond(300, '{"src":"x"}');
+    const err = await p.catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(Error);
+    expect((err as { status: number }).status).toBe(300);
+  });
+
   it('rejects on a network error and on a body that is not JSON', async () => {
     const p = multipartPost({ url: '/up', parse: ok }).upload(png(), makeCtx());
     await tick();

@@ -11,9 +11,9 @@ A bare `Killed` or exit 137 means the cap was hit: raise `MemoryMax` by 2G and r
 
 ```sh
 # tests
-systemd-run --user --scope --quiet -p CPUQuota=400% -p MemoryHigh=4G -p MemoryMax=6G -p MemorySwapMax=0 -- pnpm vitest run --maxWorkers=4
+systemd-run --user --scope --quiet -p CPUQuota=400% -p MemoryMax=6G -p MemorySwapMax=0 -- pnpm vitest run --maxWorkers=4
 # build, checks, installs, vite
-systemd-run --user --scope --quiet -p CPUQuota=800% -p MemoryHigh=8G -p MemoryMax=10G -p MemorySwapMax=0 -- pnpm build
+systemd-run --user --scope --quiet -p CPUQuota=800% -p MemoryMax=10G -p MemorySwapMax=0 -- pnpm build
 ```
 
 Read a gate's exit code directly (`PIPESTATUS` through a pipe, never `| head`). A check counts only after its positive
@@ -34,10 +34,10 @@ built by `shapeOf` in `src/renderer/policy.ts`). `node scripts/check-schema.mjs`
 | `pnpm typecheck` | `tsc` for the whole repo, and again for `src/schema` + `src/renderer` with no DOM lib |
 | `pnpm test` | vitest, `node` and `jsdom` projects |
 | `pnpm build` | tsdown, then `scripts/check-dist.mjs` (per-entry forbidden specifiers, directive rules), `scripts/size.mjs` (budgets in `size.json`, `/html` excludes the files `.` already ships) and `scripts/node-import.mjs` (every entry imports in Node with no DOM globals) |
-| `pnpm check` | typecheck, schema rule, publint, attw |
+| `pnpm check` | typecheck, schema rule, the pack list (`scripts/check-pack.mjs`: only dist, README, LICENSE, CHANGELOG, package.json), publint, attw |
 | `pnpm check:install` | `scripts/peer-install.mjs`: packs the tarball, installs it in `fixtures/renderer-only` with npm 11 and pnpm 10 |
 | `pnpm check:bundle` | `scripts/bundle-scan.mjs`: Vite build of `fixtures/vite/renderer-bundle`, no editor code in the output, and the `styles.css` side-effect import survives tree-shaking |
-| `pnpm check:controls` | check-dist, size, the schema rule, the DOM-free typecheck and the bundle scan each reject a planted bad input (publint, attw and vitest have no planted control) |
+| `pnpm check:controls` | check-dist, size, the pack list, the schema rule, the DOM-free typecheck and the bundle scan each reject a planted bad input (publint, attw and vitest have no planted control) |
 
 ## Code and git
 

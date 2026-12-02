@@ -28,6 +28,18 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./renderer": {
+      "types": "./dist/renderer/index.d.ts",
+      "default": "./dist/renderer/index.js"
+    },
+    "./renderer/react": {
+      "types": "./dist/renderer-react/index.d.ts",
+      "default": "./dist/renderer-react/index.js"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "default": "./dist/react/index.js"
+    },
     "./html": {
       "types": "./dist/html/index.d.ts",
       "default": "./dist/html/index.js"
@@ -36,13 +48,9 @@
       "types": "./dist/upload/index.d.ts",
       "default": "./dist/upload/index.js"
     },
-    "./renderer": {
-      "types": "./dist/renderer/index.d.ts",
-      "default": "./dist/renderer/index.js"
-    },
-    "./renderer/react": {
-      "types": "./dist/renderer-react/index.d.ts",
-      "default": "./dist/renderer-react/index.js"
+    "./compress": {
+      "types": "./dist/compress/index.d.ts",
+      "default": "./dist/compress/index.js"
     },
     "./styles.css": "./dist/styles.css",
     "./package.json": "./package.json"
@@ -108,9 +116,12 @@
     "build": "tsdown && node scripts/check-dist.mjs && node scripts/size.mjs && node scripts/node-import.mjs",
     "test": "vitest run --maxWorkers=4",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.renderer.json && tsc --noEmit -p tsconfig.test.json",
-    "check": "pnpm typecheck && node scripts/check-schema.mjs && publint && attw --pack . --profile esm-only --exclude-entrypoints ./styles.css",
+    "check": "pnpm typecheck && node scripts/check-schema.mjs && node scripts/check-pack.mjs && publint && attw --pack . --profile esm-only --exclude-entrypoints ./styles.css",
     "check:install": "node scripts/peer-install.mjs",
     "check:bundle": "node scripts/bundle-scan.mjs",
-    "check:controls": "node scripts/controls.mjs"
+    "check:controls": "node scripts/controls.mjs",
+    "check:compress-browser": "node scripts/compress-browser.mjs",
+    "check:editor-browser": "node scripts/m2-browser.mjs",
+    "check:next": "node scripts/next-fixture.mjs"
   }
 }

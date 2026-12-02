@@ -1,5 +1,6 @@
 import { createEditor, presets } from '@theranzanydv/rte-kit';
 import '@theranzanydv/rte-kit/styles.css';
+import { NodeSelection, TextSelection } from '@tiptap/pm/state';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -62,6 +63,8 @@ $('sec-' + view).hidden = false;
 const styleTags = () => document.querySelectorAll('style').length;
 const stylesBefore = styleTags();
 if (view === 'main') make('main', $('ed-main'), { placeholder: 'Write here' });
+// A bar with no select, which native focusgroup can manage whole (a select forces the script fallback).
+if (view === 'native') make('native', $('ed-native'), { toolbar: ['bold', 'italic', '|', 'link', 'fullscreen'] });
 if (view === 'dialog') {
   $('open-dialog').hidden = false;
   $('open-dialog').addEventListener('click', () => $('dlg').showModal());
@@ -86,4 +89,36 @@ for (const b of document.querySelectorAll('[data-theme-btn]')) {
   });
 }
 
-window.__fixture = { editors, log, stylesBefore, stylesAfter: styleTags() };
+// Selection helpers for the browser checks: real keyboard and pointer input drive the rest.
+const place = (key, build) => {
+  const { view } = editors[key].editor;
+  view.dispatch(view.state.tr.setSelection(build(view.state)));
+  view.focus();
+};
+const find = (state, test) => {
+  let at = null;
+  state.doc.descendants((node, pos) => {
+    if (at === null && test(node)) at = { node, pos };
+    return at === null;
+  });
+  if (!at) throw new Error('fixture: node not found');
+  return at;
+};
+const select = {
+  text(key, needle) {
+    place(key, (state) => {
+      const { node, pos } = find(state, (n) => n.isText && n.text.includes(needle));
+      const from = pos + node.text.indexOf(needle);
+      return TextSelection.create(state.doc, from, from + needle.length);
+    });
+  },
+  image(key) {
+    place(key, (state) => NodeSelection.create(state.doc, find(state, (n) => n.type.name === 'image').pos));
+  },
+  cell(key) {
+    place(key, (state) => TextSelection.create(state.doc, find(state, (n) => n.type.name === 'tableCell').pos + 2));
+  },
+  start: (key) => place(key, (state) => TextSelection.atStart(state.doc)),
+};
+
+window.__fixture = { editors, log, stylesBefore, stylesAfter: styleTags(), select };

@@ -43,6 +43,8 @@ const RRT = (d) => join(d, 'dist/renderer-react/index.d.ts');
 const D = (d) => join(d, 'dist/index.js');
 const DT = (d) => join(d, 'dist/index.d.ts');
 const H = (d) => join(d, 'dist/html/index.js');
+const RE = (d) => join(d, 'dist/react/index.js');
+const C = (d) => join(d, 'dist/compress/index.js');
 const U = (d) => join(d, 'dist/upload/index.js');
 const UT = (d) => join(d, 'dist/upload/index.d.ts');
 const distJs = (d) => readdirSync(join(d, 'dist'), { recursive: true }).filter((n) => n.endsWith('.js')).map((n) => join(d, 'dist', n));
@@ -120,12 +122,65 @@ distControls.push(
   ['dist: styles.css removed', (d) => rmSync(join(d, 'dist/styles.css')), /exports \.\/styles\.css: missing file/],
   ['dist: "use client" in . js', (d) => prepend(D(d), '"use client";\n'), /dist\/index\.js: a directive outside \/react/],
 );
+distControls.push(
+  ['dist: @tiptap/core import in /compress js', (d) => prepend(C(d), 'import "@tiptap/core";\n'), /\.\/compress js: forbidden import "@tiptap\/core"/],
+  ['dist: react import in /compress js', (d) => prepend(C(d), 'import "react";\n'), /\.\/compress js: forbidden import "react"/],
+  ['dist: node:fs in /compress js', (d) => prepend(C(d), 'import "node:fs";\n'), /\.\/compress js: forbidden import "node:fs"/],
+  ['dist: process. token in /compress js', (d) => appendFileSync(C(d), '\nexport const p = process.env;\n'), /\.\/compress js: token .*process/],
+  ['dist: @tiptap/core import in /react own js', (d) => appendFileSync(RE(d), '\nimport "@tiptap/core";\n'), /\.\/react js: forbidden import "@tiptap\/core"/],
+  [
+    'dist: the "use client" line stripped from /react js',
+    (d) => {
+      const src = readFileSync(RE(d), 'utf8');
+      const out = src.replace(/^"use client";\n/, '');
+      if (out === src) throw new Error('control plant did not change dist/react/index.js');
+      writeFileSync(RE(d), out);
+    },
+    /dist\/react\/index\.js: "use client" is not the first statement/,
+  ],
+  [
+    // The import becomes a local stub, so the closure stays valid and only the require rule can reject it.
+    'dist: /react loses its import of the package',
+    (d) => {
+      const src = readFileSync(RE(d), 'utf8');
+      const out = src.replace('import { createEditor } from "@theranzanydv/rte-kit";', 'const createEditor = () => null;');
+      if (out === src) throw new Error('control plant did not change dist/react/index.js');
+      writeFileSync(RE(d), out);
+    },
+    /\.\/react: expected an import of "@theranzanydv\/rte-kit"/,
+  ],
+  [
+    'dist: /react dropped from exports',
+    (d) => {
+      const f = join(d, 'package.json');
+      const p = JSON.parse(readFileSync(f, 'utf8'));
+      delete p.exports['./react'];
+      writeFileSync(f, JSON.stringify(p));
+    },
+    /exports \.\/react: entry missing/,
+  ],
+);
 for (const [name, plant, expect] of distControls) control(name, (d, p) => distGate(d, p), plant, expect);
+
+// the pack list on copies of the package files
+const packGate = (dir, plant) => {
+  mkdirSync(join(dir, 'dist'));
+  writeFileSync(join(dir, 'dist/index.js'), 'export {};\n');
+  for (const f of ['package.json', 'README.md', 'LICENSE', 'CHANGELOG.md']) cpSync(join(REPO, f), join(dir, f));
+  plant(dir);
+  return sh('node', ['scripts/check-pack.mjs', dir]);
+};
+control('pack: a file outside dist added to files', packGate, (d) => {
+  writeFileSync(join(d, 'notes.env'), 'x\n');
+  const f = join(d, 'package.json');
+  writeFileSync(f, JSON.stringify({ ...JSON.parse(readFileSync(f, 'utf8')), files: ['dist', 'README.md', 'LICENSE', 'CHANGELOG.md', 'notes.env'] }));
+}, /pack: notes\.env would ship/);
+control('pack: CHANGELOG missing', packGate, (d) => rmSync(join(d, 'CHANGELOG.md')), /pack: CHANGELOG\.md is missing/);
 
 // size budget
 const base = sh('node', ['scripts/size.mjs', '--no-build']);
 report(base.status === 0, 'size: real budgets pass on the current .size build');
-for (const k of ['.', './html', './upload', './renderer', './styles.css']) {
+for (const k of ['.', './html', './upload', './renderer', './react', './compress', './styles.css']) {
   const tiny = sh('node', ['scripts/size.mjs', '--no-build', '--budget', `${k}=1`]);
   report(tiny.status === 1 && new RegExp(`size ${k.replace('.', '\\.')}\\s+\\d+ B gzip / 1 B\\s+OVER`).test(tiny.out), `size: a 1-byte budget for ${k} fails (exit ${tiny.status})`);
 }
@@ -147,6 +202,8 @@ const rootChunk = (d, re) => join(d, 'dist', readdirSync(join(d, 'dist')).find((
 control('node-import: document at module scope in .', importGate, (d) => prepend(D(d), 'document.title;\n'), /ReferenceError: document is not defined/);
 control('node-import: window at module scope in a shared chunk of .', importGate, (d) => prepend(rootChunk(d, /^parse-html-.*\.js$/), 'window.name;\n'), /ReferenceError: window is not defined/);
 control('node-import: document at module scope in /html', importGate, (d) => prepend(H(d), 'document.title;\n'), /ReferenceError: document is not defined/);
+control('node-import: window at module scope in /compress', importGate, (d) => prepend(C(d), 'window.x;\n'), /ReferenceError: window is not defined/);
+control('node-import: window at module scope in /react', importGate, (d) => prepend(RE(d), 'window.x;\n'), /ReferenceError: window is not defined/);
 control('node-import: htmlToJson that does not throw without a window', importGate, (d) => {
   const src = readFileSync(H(d), 'utf8');
   const out = src.replace(/throw new TypeError\([^;]*\);/, 'return null;');

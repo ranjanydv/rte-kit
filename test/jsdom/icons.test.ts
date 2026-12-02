@@ -87,16 +87,48 @@ describe('icons: overrides', () => {
     expect(iconFrom(GOOD).localName).toBe('svg');
   });
 
-  it('an Element is cloned on every build, so the same icon can sit in the toolbar and the bubble', () => {
+  it('an Element that already has a parent is cloned, so the same icon can sit in the toolbar and the bubble', () => {
     const el = new DOMParser().parseFromString(GOOD, 'image/svg+xml').documentElement;
     const a = buildIcon('link', el);
     const b = buildIcon('link', el);
     expect(a.firstElementChild).not.toBe(b.firstElementChild);
-    expect(a.firstElementChild).not.toBe(el);
+    expect(b.firstElementChild).not.toBe(el);
     expect(a.firstElementChild!.outerHTML).toBe(b.firstElementChild!.outerHTML);
-    a.firstElementChild!.setAttribute('data-x', '1');
+    b.firstElementChild!.setAttribute('data-x', '1');
     expect(el.hasAttribute('data-x')).toBe(false);
-    expect(b.firstElementChild!.hasAttribute('data-x')).toBe(false);
+    expect(a.firstElementChild!.hasAttribute('data-x')).toBe(false);
+  });
+
+  it('a detached Element is used as is the first time, and cloned once it sits in an icon', () => {
+    const el = document.createElementNS(SVG_NS, 'svg');
+    const first = buildIcon('link', el);
+    expect(first.firstElementChild).toBe(el);
+    const second = buildIcon('link', el);
+    expect(second.firstElementChild).not.toBe(el);
+    // A redraw drops the first span, but the Element still has that span as its parent.
+    first.remove();
+    expect(buildIcon('link', el).firstElementChild).not.toBe(el);
+  });
+
+  it('a fresh function result is used as is, so a host can keep a handle on what it returned', () => {
+    const made: Element[] = [];
+    const fn = () => {
+      const svg = document.createElementNS(SVG_NS, 'svg');
+      made.push(svg);
+      return svg;
+    };
+    const span = buildIcon('image', fn);
+    expect(span.firstElementChild).toBe(made[0]);
+    expect(made[0]!.parentNode).toBe(span);
+  });
+
+  it('a function that keeps returning one Element gets it cloned from the second call on', () => {
+    const shared = document.createElementNS(SVG_NS, 'svg');
+    const fn = () => shared;
+    const a = buildIcon('image', fn);
+    const b = buildIcon('image', fn);
+    expect(a.firstElementChild).toBe(shared);
+    expect(b.firstElementChild).not.toBe(shared);
   });
 
   it('a function is called on every build and must return an Element', () => {

@@ -4,3 +4,4 @@ dist
 *.tgz
 .omc
 examples/vanilla/vendor
+.next

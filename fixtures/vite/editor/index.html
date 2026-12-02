@@ -17,7 +17,9 @@
       #dlg .box { padding: 16px; transform: translate(12px, 12px); }
       #scroll-outer { height: 260px; overflow: auto; border: 1px dashed GrayText; padding: 8px; }
       #scroll-outer .spacer { height: 160px; }
-      .edge { position: fixed; width: 280px; }
+      .edge { position: fixed; width: 280px; --rte-content-min-h: 0px; }
+      /* Right-aligned text puts the anchor against the right edge, so the clamp has something to do. */
+      #ed-edge-br [data-rte-content] { text-align: right; }
       #ed-edge-tl { top: 0; left: 0; }
       #ed-edge-br { bottom: 0; right: 0; }
     </style>
@@ -33,7 +35,8 @@
     </header>
     <div id="toast" role="status" aria-live="polite"></div>
     <main>
-      <section id="sec-main" hidden><div id="ed-main"></div></section>
+      <section id="sec-main" hidden><button type="button" id="sentinel-main">before editor</button><div id="ed-main"></div></section>
+      <section id="sec-native" hidden><button type="button" id="sentinel-native">before editor</button><div id="ed-native"></div></section>
       <section id="sec-dialog" hidden>
         <dialog id="dlg"><div class="box"><button type="button" id="close-dialog">close</button><div id="ed-dialog"></div></div></dialog>
       </section>
