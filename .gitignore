@@ -4,4 +4,5 @@ dist
 *.tgz
 .omc
 examples/vanilla/vendor
+examples/react/.uploads
 .next

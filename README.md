@@ -86,6 +86,11 @@ The presets are plain data. Copy one and change it: `{ ...presets.article, name:
 | `legal` | text marks, links and lists only |
 | `post` | headings 2 and 3, text marks, lists, block quotes, and `https:` links that always open in a new tab with `rel="noopener noreferrer nofollow"` |
 
+## Examples
+
+- [`examples/react`](examples/react): Vite + React app with every feature: JSON storage, the renderer, a form, uploads against a mock server, labels, icons and themes.
+- [`examples/vanilla`](examples/vanilla): plain HTML, no framework.
+
 ## Browser support
 
 The target is Baseline Newly available. The features the package needs without a fallback set the floor:
@@ -186,7 +191,9 @@ The default look follows the system colors and the `color-scheme` of the editor'
 - Under `forced-colors: active`, borders carry the toolbar, the pressed state and the popovers, in system colors.
 - The content rules are scoped to `[data-rte-content]`, so you can put that attribute on your own container to style `<RichText>` output the same way.
 
-Your rules always win: the package's selectors sit in `@layer rte.base` and `@layer rte.content` and use `:where()`.
+Your rules always win: the package's selectors sit in `@layer rte.base` and `@layer rte.content` and use `:where()`. That includes your own element rules: a global `button { … }` restyles the toolbar, so scope it with `:not([data-rte-slot='root'] *)`.
+
+Switch dark mode with a CSS rule, not with `element.style.colorScheme` from JavaScript. Vite's default build target lowers `light-dark()` to custom-property toggles that follow only a `color-scheme` written in a stylesheet.
 
 ## Fullscreen
 

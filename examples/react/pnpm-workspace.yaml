@@ -1,0 +1,4 @@
+minimumReleaseAgeExclude:
+  - '@theranzanydv/rte-kit@0.1.1'
+  - '@vitejs/plugin-react@6.3.1'
+  - vite@8.4.1
