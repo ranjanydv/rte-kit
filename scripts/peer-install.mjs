@@ -17,11 +17,15 @@ const check = (ok, msg) => {
   if (!ok) failures.push(msg);
 };
 
+// A consumer's shell has no config from this repo's package manager. pnpm 10 exports npm_config_* (e.g.
+// verify-deps-before-run) to scripts, and npm warns on it, which would fail the no-WARN checks below.
+const consumerEnv = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(npm|pnpm)_config_/i.test(k)));
+
 // Output goes to a file, never a pipe, so the exit code and the text both stay intact.
 function run(label, cmd, args, cwd, env = {}) {
   const log = join(tmp, `${label.replace(/[^\w.-]/g, '_')}.log`);
   const fd = openSync(log, 'w');
-  const r = spawnSync(cmd, args, { cwd, stdio: ['ignore', fd, fd], env: { ...process.env, DISABLE_TELEMETRY: '1', npm_config_update_notifier: 'false', ...env } });
+  const r = spawnSync(cmd, args, { cwd, stdio: ['ignore', fd, fd], env: { ...consumerEnv, DISABLE_TELEMETRY: '1', npm_config_update_notifier: 'false', ...env } });
   closeSync(fd);
   return { status: r.status, out: readFileSync(log, 'utf8') };
 }
