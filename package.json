@@ -1,6 +1,6 @@
 {
   "name": "@theranzanydv/rte-kit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Rich text editor kit: one schema for a vanilla TipTap editor and a DOM-free JSON renderer.",
   "type": "module",
   "license": "MIT",

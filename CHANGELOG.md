@@ -2,7 +2,11 @@
 
 All notable changes are listed here, newest first. This file is edited by hand when a release is cut. Versions follow semver.
 
-## 0.1.0 (unreleased)
+## 0.1.1 (2026-12-02)
+
+No code changes. The first version published by the release workflow through npm trusted publishing, so it carries a provenance statement that links the tarball to its GitHub build.
+
+## 0.1.0 (2026-12-02)
 
 First release. It goes out on the `next` tag; `latest` follows once the package has run in the host apps for a release cycle.
 
