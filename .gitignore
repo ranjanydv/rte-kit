@@ -3,3 +3,4 @@ dist
 .size
 *.tgz
 .omc
+examples/vanilla/vendor

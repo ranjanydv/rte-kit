@@ -1,5 +1,6 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": { "lib": ["ES2023"] },
-  "include": ["src/schema", "src/renderer", "types"]
+  "include": ["src/schema", "src/renderer", "types"],
+  "exclude": ["src/schema/to-extensions.ts"]
 }

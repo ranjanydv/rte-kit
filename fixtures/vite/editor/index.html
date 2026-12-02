@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>editor fixture</title>
+    <style>
+      body { margin: 0; font: 16px/1.4 system-ui, sans-serif; background: Canvas; color: CanvasText; color-scheme: light dark; }
+      body[data-page-theme='light'] { color-scheme: light; }
+      body[data-page-theme='dark'] { color-scheme: dark; }
+      header { display: flex; gap: 8px; align-items: center; padding: 8px 16px; flex-wrap: wrap; }
+      main { padding: 0 16px 24px; }
+      /* Above fullscreen (--rte-z-overlay) and the top layer is not needed: a plain fixed element must still win. */
+      #toast { position: fixed; top: 8px; right: 8px; z-index: 2147483000; max-width: 320px; padding: 8px 12px; border-radius: 6px; background: #222; color: #fff; }
+      #toast:empty { display: none; }
+      #dlg { padding: 0; border: 1px solid GrayText; width: min(640px, 90vw); }
+      #dlg .box { padding: 16px; transform: translate(12px, 12px); }
+      #scroll-outer { height: 260px; overflow: auto; border: 1px dashed GrayText; padding: 8px; }
+      #scroll-outer .spacer { height: 160px; }
+      .edge { position: fixed; width: 280px; }
+      #ed-edge-tl { top: 0; left: 0; }
+      #ed-edge-br { bottom: 0; right: 0; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>editor fixture</strong>
+      <button type="button" data-theme-btn="light">light</button>
+      <button type="button" data-theme-btn="dark">dark</button>
+      <button type="button" data-theme-btn="">system</button>
+      <button type="button" id="open-dialog" hidden>open dialog</button>
+      <span id="outside-focus" tabindex="0">outside focus target</span>
+    </header>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <main>
+      <section id="sec-main" hidden><div id="ed-main"></div></section>
+      <section id="sec-dialog" hidden>
+        <dialog id="dlg"><div class="box"><button type="button" id="close-dialog">close</button><div id="ed-dialog"></div></div></dialog>
+      </section>
+      <section id="sec-nested" hidden>
+        <div id="scroll-outer"><div class="spacer">scroll down</div><div id="ed-nested"></div><div class="spacer"></div></div>
+      </section>
+      <section id="sec-edge" hidden><div id="ed-edge-tl" class="edge"></div><div id="ed-edge-br" class="edge"></div></section>
+    </main>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

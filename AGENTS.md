@@ -33,10 +33,10 @@ built by `shapeOf` in `src/renderer/policy.ts`). `node scripts/check-schema.mjs`
 |---|---|
 | `pnpm typecheck` | `tsc` for the whole repo, and again for `src/schema` + `src/renderer` with no DOM lib |
 | `pnpm test` | vitest, `node` and `jsdom` projects |
-| `pnpm build` | tsdown, then `scripts/check-dist.mjs` (per-entry forbidden specifiers, directive rules) and `scripts/size.mjs` (budgets in `size.json`) |
+| `pnpm build` | tsdown, then `scripts/check-dist.mjs` (per-entry forbidden specifiers, directive rules), `scripts/size.mjs` (budgets in `size.json`, `/html` excludes the files `.` already ships) and `scripts/node-import.mjs` (every entry imports in Node with no DOM globals) |
 | `pnpm check` | typecheck, schema rule, publint, attw |
 | `pnpm check:install` | `scripts/peer-install.mjs`: packs the tarball, installs it in `fixtures/renderer-only` with npm 11 and pnpm 10 |
-| `pnpm check:bundle` | `scripts/bundle-scan.mjs`: Vite build of `fixtures/vite/renderer-bundle`, no editor code in the output |
+| `pnpm check:bundle` | `scripts/bundle-scan.mjs`: Vite build of `fixtures/vite/renderer-bundle`, no editor code in the output, and the `styles.css` side-effect import survives tree-shaking |
 | `pnpm check:controls` | check-dist, size, the schema rule, the DOM-free typecheck and the bundle scan each reject a planted bad input (publint, attw and vitest have no planted control) |
 
 ## Code and git

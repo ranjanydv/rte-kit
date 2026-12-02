@@ -1,14 +1,17 @@
-// A Vite build of a renderer-only consumer must ship no editor code. `--scan <dir>` only scans an existing output dir.
+// A Vite build of a renderer-only consumer must ship no editor code and must keep the stylesheet side effect.
+// `--scan <dir>` only scans an existing output dir. `--drop-css-import` builds a broken variant (for check:controls),
+// which must make the scan fail.
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, openSync, closeSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, openSync, closeSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { REPO, SELF } from './lib.mjs';
 
 const FORBIDDEN = [/prosemirror/i, /@tiptap/i, /contenteditable/i];
 // Present only if the renderer really reached the bundle, so a scan of an empty or wrong dir cannot pass.
-// The CSS control (`[data-rte-content]` in the emitted CSS, plus sideEffects naming the stylesheet) lands with /styles.css.
 const MARKER = 'data-rte-table-scroll';
+// Present in the emitted CSS only if the side-effect import survived tree-shaking (the import is a bare side effect).
+const CSS_MARKER = '[data-rte-content]';
 
 const files = (d) => readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? files(join(d, n)) : [join(d, n)]));
 
@@ -23,6 +26,8 @@ function scan(dir) {
     if (code.includes(MARKER)) marked = true;
   }
   if (js.length && !marked) errors.push(`no chunk contains ${MARKER}: the renderer did not reach the bundle`);
+  const css = existsSync(dir) ? files(dir).filter((f) => f.endsWith('.css')) : [];
+  if (!css.some((f) => readFileSync(f, 'utf8').includes(CSS_MARKER))) errors.push(`no emitted CSS contains ${CSS_MARKER}: the stylesheet side effect did not survive`);
   return { errors, count: js.length };
 }
 
@@ -31,7 +36,7 @@ function finish({ errors, count }) {
     console.error(`bundle-scan FAIL:\n  ${errors.join('\n  ')}`);
     process.exit(1);
   }
-  console.log(`bundle-scan ok: ${count} chunk(s), no ${FORBIDDEN.join(' ')}, renderer marker present`);
+  console.log(`bundle-scan ok: ${count} chunk(s), no ${FORBIDDEN.join(' ')}, renderer marker and ${CSS_MARKER} in the CSS present`);
 }
 
 const i = process.argv.indexOf('--scan');
@@ -55,6 +60,14 @@ const pkgDir = join(app, 'node_modules', SELF);
 mkdirSync(pkgDir, { recursive: true });
 const tar = spawnSync('tar', ['-xzf', tgz, '--strip-components=1', '-C', pkgDir], { encoding: 'utf8' });
 if (tar.status !== 0) bail(`bundle-scan: tar extract failed (exit ${tar.status})\n${tar.stderr}`);
+
+if (process.argv.includes('--drop-css-import')) {
+  const main = join(app, 'main.js');
+  const src = readFileSync(main, 'utf8');
+  const out = src.replace(/^import '[^']*styles\.css';\n/m, '');
+  if (out === src) bail('bundle-scan: no CSS import to drop');
+  writeFileSync(main, out);
+}
 
 const log = join(tmp, 'vite.log');
 const fd = openSync(log, 'w');

@@ -1,0 +1,66 @@
+:root {
+  color-scheme: light dark;
+  --gap: 1rem;
+  --edge: max(1rem, 2.5vw);
+  --line: light-dark(#c9c9c9, #3a3a3a);
+  --soft: light-dark(#f4f4f4, #1f1f1f);
+}
+
+body {
+  margin: 0;
+  padding-inline: var(--edge);
+  padding-block: 1.25rem 2rem;
+  font: 1rem/1.5 system-ui, sans-serif;
+  background: Canvas;
+  color: CanvasText;
+}
+
+.top h1 { margin: 0; font-size: 1.25rem; }
+.top p { margin: 0.25rem 0 0; color: GrayText; }
+
+#status {
+  margin-block: 0.75rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--soft);
+  min-block-size: 1.5em;
+}
+#status[data-type='error'] { border-color: light-dark(#c4261d, #ff6b60); }
+#status[data-type='success'] { border-color: light-dark(#1a7f37, #4ac26b); }
+
+/* Two columns once there is room for both, one stack on a phone. */
+.panes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(28rem, 100%), 1fr));
+  gap: var(--gap);
+  align-items: start;
+}
+.pane { min-inline-size: 0; }
+.pane h2 { margin: 0 0 0.5rem; font-size: 1rem; }
+
+.pane-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-block-end: 0.5rem; }
+.pane-head h2 { margin: 0; }
+.views { display: flex; gap: 0.25rem; }
+.views button {
+  font: inherit;
+  padding: 0.2rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.views button[aria-pressed='true'] { background: CanvasText; color: Canvas; }
+
+.out {
+  margin: 0;
+  padding: 0.75rem;
+  min-block-size: 12rem;
+  max-block-size: 36rem;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overscroll-behavior: contain;
+}
+pre.out { font: 0.8125rem/1.45 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--soft); }

@@ -1,1 +1,8 @@
-{ "./renderer": 12288, "./renderer/react": 4096 }
+{
+  ".": 61440,
+  "./html": { "budget": 4096, "excluding": "." },
+  "./upload": 8192,
+  "./renderer": 12288,
+  "./renderer/react": 4096,
+  "./styles.css": 12288
+}

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>rte-kit vanilla demo</title>
+    <link rel="stylesheet" href="./vendor/rte-kit/styles.css" />
+    <link rel="stylesheet" href="./app.css" />
+  </head>
+  <body>
+    <header class="top">
+      <h1>rte-kit</h1>
+      <p>Vanilla editor on the left, the renderer's output on the right. Images are stored as base64 in this demo.</p>
+    </header>
+
+    <p id="status" role="status" aria-live="polite" data-type="idle">Ready.</p>
+
+    <main class="panes">
+      <section class="pane" aria-labelledby="editor-title">
+        <div class="pane-head"><h2 id="editor-title">Editor</h2></div>
+        <div id="editor"></div>
+      </section>
+
+      <section class="pane" aria-labelledby="output-title">
+        <div class="pane-head">
+          <h2 id="output-title">Output</h2>
+          <div class="views" role="group" aria-label="Output view">
+            <button type="button" data-view="preview" aria-pressed="true">Preview</button>
+            <button type="button" data-view="json" aria-pressed="false">JSON</button>
+            <button type="button" data-view="html" aria-pressed="false">HTML</button>
+          </div>
+        </div>
+        <div id="out-preview" class="out"></div>
+        <pre id="out-json" class="out" hidden tabindex="0"></pre>
+        <pre id="out-html" class="out" hidden tabindex="0"></pre>
+      </section>
+    </main>
+
+    <noscript>This demo needs JavaScript.</noscript>
+    <script>
+      // An import map must exist before the first module loads, so it is read from the vendored folder, then app.js starts.
+      fetch('./vendor/importmap.json')
+        .then((r) => {
+          if (!r.ok) throw new Error('vendor/importmap.json is missing: run "pnpm build" and "node examples/vanilla/vendor.mjs"');
+          return r.json();
+        })
+        .then((map) => {
+          const s = document.createElement('script');
+          s.type = 'importmap';
+          s.textContent = JSON.stringify(map);
+          document.head.append(s);
+          return import('./app.js');
+        })
+        .catch((e) => {
+          document.getElementById('status').textContent = e.message;
+          document.getElementById('status').dataset.type = 'error';
+        });
+    </script>
+  </body>
+</html>

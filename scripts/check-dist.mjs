@@ -14,8 +14,18 @@ const HOOK = /\buse[A-Z]\w*\s*\(/;
 // A reference directive pulls Node or DOM types into the consumer's program.
 const REFERENCE = /^\/\/\/\s*<reference\s+(?:types|lib)=/m;
 // Forbidden specifiers and required imports per entry (PLAN section 8). Later entries join in their own milestone.
+const REACT = /^react(?:-dom)?(?:\/|$)/;
 const RULES = {
-  './renderer': { forbid: [...NO_EDITOR, /^react(?:-dom)?(?:\/|$)/], tokens: TOKENS },
+  // The editor is vanilla: TipTap core is required, React never. Shared chunks with /renderer are walked too.
+  '.': { forbid: [REACT, /^@tiptap\/react(?:\/|$)/], tokens: [], require: ['@tiptap/core'] },
+  // /html needs only core, pm, starter-kit, image and table (PLAN section 4), and any DOM comes from the caller.
+  './html': {
+    forbid: [REACT, /^happy-dom(?:\/|$)/, /^jsdom(?:\/|$)/, /^@tiptap\/html(?:\/|$)/, /^@tiptap\/extensions(?:\/|$)/],
+    tokens: [],
+    require: ['@tiptap/pm/model'],
+  },
+  './upload': { forbid: [...NO_EDITOR, REACT], tokens: [] },
+  './renderer': { forbid: [...NO_EDITOR, REACT], tokens: TOKENS },
   './renderer/react': { forbid: NO_EDITOR, tokens: TOKENS, hooks: true, require: ['react', `${SELF}/renderer`] },
 };
 
@@ -24,6 +34,10 @@ for (const [sub, target] of Object.entries(pkg.exports)) {
     if (!existsSync(join(root, t))) fail(`exports ${sub}: missing file ${t}`);
   }
 }
+
+// Webpack drops a side-effect CSS import unless sideEffects lists it (Vite keeps it either way, so bundle-scan cannot see this).
+const css = pkg.exports['./styles.css'];
+if (css && !(Array.isArray(pkg.sideEffects) && pkg.sideEffects.includes(css))) fail(`package.json sideEffects must list ${css}`);
 
 for (const [sub, rule] of Object.entries(RULES)) {
   if (!pkg.exports[sub]) {
@@ -49,6 +63,24 @@ for (const [sub, rule] of Object.entries(RULES)) {
       for (const r of rule.require ?? []) if (!have.has(r)) fail(`${sub}: expected an import of "${r}"`);
     }
   }
+}
+
+// The editor's internals (Ctx, Part, ctxOf and the control defs) are not public: neither the declaration closure
+// of '.' nor its export clause may name them.
+const INTERNAL = /\b(?:Ctx|CtxOf|ctxOf|Part|Overlays|OverlayEntry|ToolbarControl|LinkControl|FullscreenControl|UploadController|ControlDef|ButtonDef|SelectDef|Controls)\b/;
+const PUBLIC_JS = ['createEditor', 'escapeHtml', 'hasVisibleText', 'plainTextToHtml', 'presets', 'toExtensions', 'visibleTextLength'];
+const dot = closure(root, pkg, '.', 'types');
+for (const f of dot.files) {
+  if (!existsSync(f)) continue;
+  const hit = readFileSync(f, 'utf8').match(INTERNAL);
+  if (hit) fail(`. types: internal name "${hit[0]}" in ${relative(root, f)}`);
+}
+const dotJs = entryFile(pkg, '.', 'js');
+if (dotJs && existsSync(join(root, dotJs))) {
+  const clause = [...readFileSync(join(root, dotJs), 'utf8').matchAll(/^export\s*\{([^}]*)\}/gm)].flatMap((m) => m[1].split(',').map((n) => n.trim().split(/\s+as\s+/).pop())).filter(Boolean);
+  const extra = clause.filter((n) => !PUBLIC_JS.includes(n));
+  const lost = PUBLIC_JS.filter((n) => !clause.includes(n));
+  if (extra.length || lost.length) fail(`.: export clause differs from the public list (extra: ${extra.join(', ') || 'none'}; missing: ${lost.join(', ') || 'none'})`);
 }
 
 // "use client" belongs to /react only, as the first statement.

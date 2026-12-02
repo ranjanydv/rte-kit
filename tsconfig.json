@@ -11,6 +11,9 @@
     "noEmit": true,
     "types": [],
     "paths": {
+      "@theranzanydv/rte-kit": ["./src/index.ts"],
+      "@theranzanydv/rte-kit/html": ["./src/html/index.ts"],
+      "@theranzanydv/rte-kit/upload": ["./src/upload/index.ts"],
       "@theranzanydv/rte-kit/renderer": ["./src/renderer/index.ts"]
     }
   },

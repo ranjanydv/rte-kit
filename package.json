@@ -11,7 +11,9 @@
   "publishConfig": {
     "access": "public"
   },
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/styles.css"
+  ],
   "files": [
     "dist",
     "README.md",
@@ -22,6 +24,18 @@
     "node": ">=20.9"
   },
   "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./html": {
+      "types": "./dist/html/index.d.ts",
+      "default": "./dist/html/index.js"
+    },
+    "./upload": {
+      "types": "./dist/upload/index.d.ts",
+      "default": "./dist/upload/index.js"
+    },
     "./renderer": {
       "types": "./dist/renderer/index.d.ts",
       "default": "./dist/renderer/index.js"
@@ -30,6 +44,7 @@
       "types": "./dist/renderer-react/index.d.ts",
       "default": "./dist/renderer-react/index.js"
     },
+    "./styles.css": "./dist/styles.css",
     "./package.json": "./package.json"
   },
   "peerDependencies": {
@@ -90,10 +105,10 @@
     "vitest": "5.1.2"
   },
   "scripts": {
-    "build": "tsdown && node scripts/check-dist.mjs && node scripts/size.mjs",
+    "build": "tsdown && node scripts/check-dist.mjs && node scripts/size.mjs && node scripts/node-import.mjs",
     "test": "vitest run --maxWorkers=4",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.renderer.json && tsc --noEmit -p tsconfig.test.json",
-    "check": "pnpm typecheck && node scripts/check-schema.mjs && publint && attw --pack . --profile esm-only",
+    "check": "pnpm typecheck && node scripts/check-schema.mjs && publint && attw --pack . --profile esm-only --exclude-entrypoints ./styles.css",
     "check:install": "node scripts/peer-install.mjs",
     "check:bundle": "node scripts/bundle-scan.mjs",
     "check:controls": "node scripts/controls.mjs"

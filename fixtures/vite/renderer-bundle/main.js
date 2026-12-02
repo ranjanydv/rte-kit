@@ -1,3 +1,4 @@
+import '@theranzanydv/rte-kit/styles.css';
 import { renderToHtml, presets } from '@theranzanydv/rte-kit/renderer';
 
 const doc = {
