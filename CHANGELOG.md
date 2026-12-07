@@ -2,6 +2,10 @@
 
 All notable changes are listed here, newest first. This file is edited by hand when a release is cut. Versions follow semver.
 
+## 0.1.2 (2026-12-07)
+
+No code changes. The README now says to switch dark mode with a CSS rule and not with an inline `color-scheme` (Vite's default build target lowers `light-dark()`), warns that a global element rule such as `button { … }` restyles the toolbar, and links the new Vite and React example.
+
 ## 0.1.1 (2026-12-02)
 
 No code changes. The first version published by the release workflow through npm trusted publishing, so it carries a provenance statement that links the tarball to its GitHub build.
