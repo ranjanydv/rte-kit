@@ -1,15 +1,17 @@
 # @theranzanydv/rte-kit
 
-A rich text editor and a matching renderer that share one content schema. The editor is plain DOM on top of TipTap, so it works in any framework. The renderer turns stored JSON into HTML or React elements without a DOM, so it runs in Node, on edge runtimes and in browsers. React and Next.js wrappers are optional.
+A customizable rich text editor built on Tiptap for React and vanilla JavaScript. The editor and renderer share one schema. Save a document as JSON, then render it as HTML or React elements without loading the editor. The renderer works in Node, on edge runtimes and in browsers.
+
+**[Try the playground](https://ranjanydv.github.io/rte-kit/)** · [Documentation](https://ranjanydv.github.io/rte-kit/#docs) · [Live examples](https://ranjanydv.github.io/rte-kit/#examples) · [npm](https://www.npmjs.com/package/@theranzanydv/rte-kit)
 
 - Zero runtime dependencies. TipTap, React and React DOM are optional peers, and each entry asks only for the ones it uses.
 - Four ready presets (`full`, `article`, `legal`, `post`) that the editor and the renderer both read.
 - Links and images are checked at every boundary: load, paste, commands, upload and render.
 - Your own icons, labels, toaster, router and image component. The package ships no host services.
 
-[Run the interactive playground and docs](website/README.md) to try all four presets, compare the preview with stored JSON and rendered HTML, or copy a React starter with your settings.
+In the [playground](https://ranjanydv.github.io/rte-kit/), edit a sample and switch between Preview, HTML and JSON. Choose **View code** to copy a React starter with your settings.
 
-[![rte-kit playground showing an editable travel article and controls for the preset, typography, colors and uploads](website/preview.png)](website/README.md)
+[![rte-kit playground showing an editable travel article and controls for the preset, typography, colors and uploads](website/preview.png)](https://ranjanydv.github.io/rte-kit/)
 
 ## Install
 
@@ -96,6 +98,7 @@ The presets are plain data. Copy one and change it: `{ ...presets.article, name:
 
 ## Examples
 
+- [Playground and docs](website/README.md) — run the site locally or [try the post form, live outline and table editor](https://ranjanydv.github.io/rte-kit/#examples) in your browser.
 - [`examples/react`](examples/react): Vite + React app with every feature: JSON storage, the renderer, a form, uploads against a mock server, labels, icons and themes.
 - [`examples/vanilla`](examples/vanilla): plain HTML, no framework.
 
