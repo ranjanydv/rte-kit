@@ -1,0 +1,35 @@
+{
+  "name": "rte-kit-website",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "pnpm typecheck && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc",
+    "check:browser": "node check.mjs"
+  },
+  "dependencies": {
+    "@theranzanydv/rte-kit": "0.1.2",
+    "@tiptap/core": "3.35.1",
+    "@tiptap/extension-image": "3.35.1",
+    "@tiptap/extension-table": "3.35.1",
+    "@tiptap/extensions": "3.35.1",
+    "@tiptap/pm": "3.35.1",
+    "@tiptap/starter-kit": "3.35.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "@fontsource-variable/geist": "5.3.1",
+    "@fontsource-variable/newsreader": "5.3.1",
+    "lucide-react": "1.91.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.1"
+  }
+}

@@ -7,7 +7,19 @@ A rich text editor and a matching renderer that share one content schema. The ed
 - Links and images are checked at every boundary: load, paste, commands, upload and render.
 - Your own icons, labels, toaster, router and image component. The package ships no host services.
 
+[Run the interactive playground and docs](website/README.md) to try all four presets, compare the preview with stored JSON and rendered HTML, or copy a React starter with your settings.
+
+[![rte-kit playground showing an editable travel article and controls for the preset, typography, colors and uploads](website/preview.png)](website/README.md)
+
 ## Install
+
+For a **vanilla JavaScript editor** or an existing **React 19 or Next.js app** with React DOM 19, install the package and its six TipTap peers together.
+
+```sh
+npm install @theranzanydv/rte-kit @tiptap/core@3.35.1 @tiptap/pm@3.35.1 @tiptap/starter-kit@3.35.1 @tiptap/extension-image@3.35.1 @tiptap/extension-table@3.35.1 @tiptap/extensions@3.35.1
+```
+
+For **JSON to HTML rendering only**, install the package alone.
 
 ```sh
 npm install @theranzanydv/rte-kit
@@ -21,10 +33,6 @@ The package is ESM only and needs Node 20.9 or later on a server. Install the pe
 | `@theranzanydv/rte-kit/react` and `@theranzanydv/rte-kit/renderer/react` | `react` and `react-dom`, version 19 |
 | `@theranzanydv/rte-kit/html` | `@tiptap/core`, `@tiptap/pm`, `@tiptap/starter-kit`, `@tiptap/extension-image`, `@tiptap/extension-table`, plus a DOM on the server (see below) |
 | `@theranzanydv/rte-kit/renderer`, `/upload`, `/compress` | nothing |
-
-```sh
-npm install @tiptap/core @tiptap/pm @tiptap/starter-kit @tiptap/extension-image @tiptap/extension-table @tiptap/extensions
-```
 
 Keep the patch version of every `@tiptap/*` package identical across your whole app. TipTap pins `@tiptap/pm` to an exact version, so two patch versions in one app cannot both satisfy it. This package asks for `^3.35.1`.
 

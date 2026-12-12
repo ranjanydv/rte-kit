@@ -1,0 +1,63 @@
+.documentation {
+  display: grid;
+  grid-template-columns: 14.5rem minmax(0, 46rem);
+  gap: clamp(2rem, 7vw, 7rem);
+  align-items: start;
+  padding-block: 3.3rem;
+}
+.doc-menu { position: sticky; top: 2rem; max-height: calc(100dvh - 4rem); overflow-y: auto }
+.doc-menu h2 { font-size: .95rem; font-weight: 620; padding: 0 .9rem .45rem }
+.doc-menu div:not(:first-child) h2 { margin-top: 1.45rem }
+.doc-menu a {
+  display: block;
+  padding: .53rem .9rem;
+  font-size: .91rem;
+  font-weight: 470;
+  text-decoration: none;
+  color: var(--soft);
+  border-radius: .5rem;
+}
+.doc-menu a:hover { background-color: var(--hover); color: var(--ink) }
+.doc-menu a[aria-current] { color: var(--violet); font-weight: 570; background-color: var(--tint) }
+.doc-menu a:focus-visible { outline-offset: -2px }
+.guide { display: grid; gap: 1.35rem; color: var(--body); font-size: 1.025rem; line-height: 1.75; overflow-wrap: anywhere }
+.guide h1, .guide h2 { color: var(--ink) }
+.guide h2 { margin-top: .75rem; font-size: 1.52rem; line-height: 1.2; letter-spacing: -.03em; font-weight: 620 }
+.guide .code-block, .example-grid .code-block { background: var(--paper) }
+.guide .code-title, .example-grid .code-title { background: color-mix(in srgb, var(--tint) 40%, transparent) }
+.guide ul, .guide dl, .guide dd { margin: 0 }
+.guide ul { padding-left: 1.3rem }
+.guide li + li { margin-top: .75rem }
+.guide :not(pre) > code, .demo li code { color: var(--violet); font-size: .9em; padding: .08rem .3rem; background: var(--tint); border-radius: .3rem }
+.guide dt { font-weight: 600; margin-bottom: .22rem }
+.guide dd { color: var(--soft) }
+.guide dd + dt { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: 1rem }
+.pager { padding-top: 1rem; border-top: 1px solid var(--line); margin-top: 1.6rem; display: flex; gap: 1rem }
+.pager a, .source-link { display: inline-flex; gap: .4rem; align-items: center; text-decoration: none; font-weight: 530; font-size: .94rem }
+.pager a:has(svg:last-child) { margin-left: auto }
+.pager a:hover, .source-link:hover { text-decoration: underline }
+.choices { display: flex; gap: .25rem; flex-wrap: wrap }
+.choices button { padding: .54rem .94rem; border-radius: .5rem; font-size: .92rem; font-weight: 520; color: var(--soft) }
+.choices button:hover { background: var(--hover) }
+.choices [aria-pressed=true] { color: var(--violet); background: var(--tint); box-shadow: inset 0 0 0 1px var(--violet) }
+.choices.small { margin-bottom: -.5rem }
+.choices.small button { font-size: .82rem; padding: .38rem .72rem }
+.example-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.4rem; align-items: start; margin-block: 1.4rem }
+.example-grid .code-block { overflow: auto; max-block-size: 70dvh }
+.example-grid .code-title { position: sticky; top: 0; background: var(--paper) }
+.demo { display: grid; gap: 1.2rem; padding: clamp(1rem, 2.5vw, 2rem); color: var(--body) }
+.demo > p, .demo > ol { margin: 0; line-height: 1.65 }
+.demo > h2 { font-size: 1.4rem; letter-spacing: -.035em; margin-bottom: -.6rem }
+.demo [data-rte-slot=root] { --rte-ring: var(--violet); --rte-border: var(--stroke); --rte-content-padding: 1.2rem }
+.demo form { display: grid; gap: 1rem }
+.demo form button.primary { justify-self: start }
+.demo form section { border-block-start: 1px solid var(--line); padding-top: 1rem; overflow-wrap: anywhere }
+@media (max-width: 52rem) {
+  .documentation, .example-grid { grid-template-columns: minmax(0, 1fr); padding-block: 1.5rem }
+  .doc-menu { position: static; display: flex; flex-wrap: wrap; max-height: none; gap: .2rem }
+  .doc-menu h2 { display: none }
+  .doc-menu a { padding: .35rem .62rem; font-size: .83rem }
+  .choices button { padding: .47rem .6rem; font-size: .84rem }
+  .guide { gap: 1.1rem }
+  .example-grid { margin-top: 0 }
+}

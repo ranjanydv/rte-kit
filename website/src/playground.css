@@ -1,0 +1,257 @@
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(17rem, 25vw, 20.25rem);
+  align-items: start;
+  gap: 1.5rem;
+}
+.workspace-main {
+  min-inline-size: 0;
+  --editor-height: clamp(31rem, 60dvh, 48rem);
+  --gutter: clamp(2.25rem, 4.1vw, 4rem);
+  --active: light-dark(var(--accent), color-mix(in srgb, var(--accent), white 48%));
+}
+.view-row, .views, .views button, .reset, .settings h2, .counts, .switches label, .swatches {
+  display: flex;
+  align-items: center;
+}
+.view-row, .settings h2 {
+  min-block-size: 3.75rem;
+  padding-inline: 1.45rem;
+  border-bottom: 1px solid var(--line);
+}
+.view-row, .counts, .switches label, .swatches { justify-content: space-between }
+.views { gap: 1.65rem; align-self: stretch }
+.views button, .reset { gap: .48rem; font-size: .875rem; font-weight: 510; color: var(--soft) }
+.views button { align-self: stretch; position: relative }
+.views button[aria-pressed=true], .views button:hover, .reset:hover { color: var(--active) }
+.views button[aria-pressed=true]::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: currentColor;
+}
+.reset { min-block-size: 2rem; font-size: .82rem; font-weight: 460 }
+.writer, .rendered [data-rte-content] {
+  --rte-bg: var(--paper);
+  --rte-fg: var(--ink);
+  --rte-control-size: 2.1rem;
+  --rte-control-gap: .08rem;
+  --rte-separator: var(--line);
+  --rte-border: var(--stroke);
+  --rte-content-padding: 0px;
+  --rte-content-min-h: var(--editor-height);
+  --rte-content-max-h: var(--editor-height);
+  --rte-link-fg: var(--active);
+  --rte-ring: var(--active);
+  --rte-image-radius: .65rem;
+  --rte-pressed-bg: color-mix(in srgb, var(--active) 12%, var(--paper));
+  --rte-pressed-fg: var(--active);
+  --rte-hover-bg: var(--hover);
+  --rte-selection-bg: var(--accent);
+}
+.writer {
+  border: none;
+  border-radius: 0;
+  font-size: .9rem;
+}
+.writer:focus-within { outline: none }
+.writer [data-rte-slot=content]:focus-within {
+  box-shadow: inset 3px 0 var(--active);
+}
+.writer [data-rte-slot=toolbar] {
+  padding: .61rem 1rem;
+  background: light-dark(#fcfcfe, #22232c);
+  color: var(--body);
+}
+.writer [data-rte-slot=toolbar][inert] { opacity: .5 }
+.writer [data-rte-slot=group]:has([data-rte-item=fullscreen]) { margin-left: auto }
+.writer [data-rte-slot=separator]:has(+ [data-rte-slot=group] [data-rte-item=fullscreen]) { display: none }
+.writer [data-rte-slot=select] {
+  font-size: .875rem;
+  font-weight: 480;
+  border-color: transparent;
+  background-color: transparent;
+  padding-inline: .25rem;
+}
+.writer [data-rte-slot=separator] { border-color: var(--stroke); margin-inline: .44rem }
+.writer [data-rte-slot=button], .writer [data-rte-slot=fullscreen] { padding: .25rem }
+.writer [data-rte-icon] { width: 1.1rem; height: 1.1rem }
+.writer [data-rte-icon] > span { display: flex; inline-size: 100% }
+.writer [data-rte-icon] svg { width: 100%; height: 100%; stroke-width: 2.1 }
+.writer [data-rte-icon=bold] svg { stroke-width: 2.85 }
+.writer[data-rte-fullscreen] [data-rte-slot=content] { min-height: 0; max-height: none }
+.writer [data-rte-content], .rendered {
+  max-width: 56rem;
+  margin-inline: auto;
+  width: 100%;
+  padding: 2.35rem var(--gutter) 3rem;
+  font: 400 1.04rem/1.75 var(--reading, 'Geist Variable', sans-serif);
+  letter-spacing: -.006em;
+  color: var(--body);
+  overflow-wrap: anywhere;
+}
+.writer [data-rte-content] > h2, .rendered h2 {
+  font-size: clamp(1.65rem, 1.35rem + 1vw, 2.3rem);
+  font-weight: 655;
+  letter-spacing: -.042em;
+  color: var(--ink);
+  margin-block: 1.1em .43em;
+  line-height: 1.22;
+}
+.writer [data-rte-content] > h3, .rendered h3 { font-size: 1.38em; color: var(--ink); margin-block: 1.1em .38em; letter-spacing: -.03em }
+.writer [data-rte-content] > :first-child, .rendered [data-rte-content] > :first-child { margin-top: 0 }
+.workspace-main [data-rte-content] p { margin-block: 0 .85em }
+.workspace-main [data-rte-content] strong { font-weight: 645; color: var(--ink) }
+.workspace-main [data-rte-content] a { font-weight: 500 }
+.workspace-main [data-rte-content] img:not([data-rte-slot=upload] *) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-block: 1.3em;
+}
+.workspace-main [data-rte-content] blockquote { border-color: var(--active); font-style: italic }
+.workspace-main > .code-block, .rendered {
+  max-block-size: calc(var(--editor-height) + 3.4rem);
+  min-block-size: calc(var(--editor-height) + 3.4rem);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.writer [data-rte-slot=content] { scrollbar-width: thin }
+.workspace-main > .code-block { border: 0; border-radius: 0; background-color: var(--paper) }
+.workspace-main .code-title { position: sticky; top: 0; background: var(--wash) }
+.counts {
+  border-top: 1px solid var(--line);
+  padding: .75rem 1.45rem;
+  color: var(--soft);
+  font-size: .8rem;
+  gap: .85rem;
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+}
+.counts > :last-child { margin-left: auto }
+.settings { font-size: .9rem }
+.settings h2 { font-size: 1.02rem; font-weight: 610; gap: .65rem; letter-spacing: -.02em }
+.fields { padding: 1.35rem 1.45rem 1.45rem; display: grid; gap: 1.35rem }
+.fields legend, .fields > label { font-weight: 530; font-size: .875rem }
+.fields legend { padding: 0; margin-bottom: .6rem }
+.fields fieldset { min-width: 0; padding: 0; border: none }
+.fields label, .fields input, .select-box select { cursor: pointer }
+.select-box { display: block; position: relative; margin-top: .5rem }
+.select-box select {
+  appearance: none;
+  width: 100%;
+  padding: .63rem 2.35rem;
+  border-radius: .55rem;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--stroke);
+  box-shadow: 0 1px 2px #16172a08;
+  font: 460 .9rem/1.4 'Geist Variable', sans-serif;
+}
+.select-box svg { position: absolute; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--soft) }
+.select-box svg:first-child { left: .78rem }
+.select-box svg:last-child { right: .8rem }
+.fonts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem }
+.fonts label {
+  display: grid;
+  place-items: center;
+  font-size: .765rem;
+  gap: .25rem;
+  padding: .58rem .1rem .5rem;
+  color: var(--soft);
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: .6rem;
+}
+.fonts span { font: 500 1.35rem/1.2 var(--reading, 'Geist Variable', sans-serif); letter-spacing: -.045em; color: var(--ink) }
+[data-font=Serif] { --reading: 'Newsreader Variable', Georgia, serif }
+[data-font=Mono] { --reading: var(--mono) }
+.fonts label:has(:checked), .fonts label:has(:checked) span { color: var(--violet) }
+.fonts label:has(:checked) { background: var(--tint); border-color: var(--violet); box-shadow: inset 0 0 0 .4px var(--violet) }
+.fonts input, .swatches input { opacity: 0; inset: 0; margin: 0; width: 100%; height: 100%; position: absolute }
+.fields label:has(input[type=radio]:focus-visible) { outline: 2px solid var(--ink); outline-offset: 4px }
+.swatches { padding: .25rem .2rem; gap: .4rem }
+.swatches label {
+  position: relative;
+  background: currentColor;
+  border-radius: 50%;
+  width: clamp(1.5rem, 2.05vw, 1.85rem);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+.swatches label:has(:checked) { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px currentColor }
+.swatches svg { color: white; visibility: hidden; pointer-events: none }
+.swatches :checked + svg { visibility: visible }
+.switches { display: grid; border-top: 1px solid var(--line); padding-top: .82rem; gap: .1rem }
+.switches label { min-height: 2.55rem; color: var(--body) }
+.switches input {
+  appearance: none;
+  background: light-dark(#c8cbd6, #626676);
+  margin: 0;
+  padding: 3px;
+  width: 2.28rem;
+  border-radius: 1rem;
+}
+.switches input::before {
+  content: '';
+  display: block;
+  width: 1rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background-color: #fff;
+  box-shadow: 0 1px 3px #1113;
+}
+.switches input:checked { background: var(--solid) }
+.switches input:checked::before { transform: translateX(calc(1.28rem - 6px)) }
+.switches label:has(:disabled) { color: var(--soft); cursor: default }
+.switches input:disabled { opacity: .55; cursor: default }
+.switches small { color: var(--soft); font-size: .8rem }
+.fields .primary { padding-block: .72rem }
+@media (prefers-reduced-motion: no-preference) {
+  .switches input::before { transition: transform .15s ease }
+  .switches input { transition: background-color .15s ease }
+}
+@media (hover: hover) {
+  .fonts label:hover, .select-box select:hover { border-color: var(--violet) }
+  .swatches label:hover { outline: 1px solid currentColor; outline-offset: 3px }
+}
+@media (max-width: 76rem) {
+  .workspace { gap: 1rem }
+  .writer { --rte-control-size: 1.9rem; --rte-control-gap: 0px }
+  .writer [data-rte-slot=separator] { margin-inline: .28rem }
+  .writer [data-rte-slot=toolbar] { padding-inline: .6rem }
+}
+@media (max-width: 64rem) {
+  .workspace { grid-template-columns: minmax(0, 1fr) }
+  .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start }
+  .switches { grid-row: 1/3; grid-column: 2; padding-top: 0; border: none; gap: .55rem }
+  .fields .primary { grid-column: 2; grid-row: 3 }
+  .workspace-main { --editor-height: clamp(26rem, 56dvh, 38rem) }
+}
+@media (pointer: coarse) {
+  .writer { --rte-control-size: 2.45rem }
+}
+@media (max-width: 42rem) {
+  .fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.15rem; padding: 1.12rem }
+  .switches, .fields .primary { grid-row: auto; grid-column: auto }
+  .switches { border-top: 1px solid var(--line); padding-top: .7rem; gap: .22rem }
+  .swatches label { width: 1.95rem }
+  .view-row, .settings h2 { padding-inline: 1rem; min-height: 3.2rem }
+  .views { gap: 1.05rem }
+  .views button { font-size: .83rem; gap: .27rem }
+  .reset span, .views svg { display: none }
+  .reset { min-width: 1.7rem; justify-content: center }
+  .writer [data-rte-content], .rendered { padding-block: 1.4rem; font-size: 1rem; line-height: 1.6 }
+  .workspace-main { --gutter: 1.25rem; --editor-height: 27rem }
+  .writer [data-rte-slot=toolbar] { padding: .4rem .55rem }
+  .writer [data-rte-slot=separator] { margin-inline: .1rem }
+  .counts { padding-inline: 1rem; gap: .5rem; font-size: .73rem }
+}
+@media (forced-colors: active) {
+  .switches input { appearance: auto }
+  .switches input::before { display: none }
+  .swatches label { forced-color-adjust: none }
+  .views [aria-pressed=true], .fonts label:has(:checked) { border: 2px solid Highlight }
+}
